@@ -10,12 +10,12 @@ import java.util.concurrent.TimeUnit
 @Entity(tableName="issues")
 data class Issue(@PrimaryKey val id:String, val title:String, val description:String, val priority:String, val status:String, val createdAt:Long, val revision:Long=1, val deleted:Boolean=false, val pending:Boolean=true)
 @Dao interface IssueDao {
- @Query("SELECT * FROM issues WHERE deleted=0 ORDER BY createdAt DESC") fun observe():Flow<List<Issue>>
- @Query("SELECT * FROM issues WHERE pending=1") suspend fun pending():List<Issue>
- @Query("SELECT * FROM issues WHERE id=:id") suspend fun get(id:String):Issue?
+ @androidx.room.Query("SELECT * FROM issues WHERE deleted=0 ORDER BY createdAt DESC") fun observe():Flow<List<Issue>>
+ @androidx.room.Query("SELECT * FROM issues WHERE pending=1") suspend fun pending():List<Issue>
+ @androidx.room.Query("SELECT * FROM issues WHERE id=:id") suspend fun get(id:String):Issue?
  @Upsert suspend fun put(issue:Issue)
- @Query("UPDATE issues SET pending=0 WHERE id=:id AND revision=:revision") suspend fun acknowledge(id:String,revision:Long)
- @Query("DELETE FROM issues WHERE id=:id AND revision=:revision AND deleted=1") suspend fun purge(id:String,revision:Long)
+ @androidx.room.Query("UPDATE issues SET pending=0 WHERE id=:id AND revision=:revision") suspend fun acknowledge(id:String,revision:Long)
+ @androidx.room.Query("DELETE FROM issues WHERE id=:id AND revision=:revision AND deleted=1") suspend fun purge(id:String,revision:Long)
 }
 @Database(entities=[Issue::class],version=1,exportSchema=false)
 abstract class Store:RoomDatabase(){ abstract fun issues():IssueDao

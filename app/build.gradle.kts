@@ -11,3 +11,7 @@ dependencies {
  implementation("androidx.work:work-runtime-ktx:2.9.1")
  implementation("com.squareup.retrofit2:retrofit:2.11.0"); implementation("com.squareup.retrofit2:converter-gson:2.11.0")
 }
+
+kapt {
+    correctErrorTypes = true
+}
