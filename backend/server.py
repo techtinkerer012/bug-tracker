@@ -4,6 +4,16 @@ from urllib.parse import urlparse
 DB='issues.sqlite3'
 with sqlite3.connect(DB) as c: c.execute('CREATE TABLE IF NOT EXISTS issues(id TEXT PRIMARY KEY, revision INTEGER, body TEXT)')
 class Handler(BaseHTTPRequestHandler):
+ def parse_request(self):
+  import os, hmac
+  if not super().parse_request():
+   return False
+  expected = os.environ.get("BUGTRACKER_API_KEY", "")
+  supplied = self.headers.get("X-API-Key", "")
+  if not expected or not hmac.compare_digest(expected, supplied):
+   self.send_error(401)
+   return False
+  return True
  def reply(self,status,body=None):
   self.send_response(status); self.send_header('Content-Type','application/json'); self.end_headers()
   if body is not None: self.wfile.write(json.dumps(body).encode())

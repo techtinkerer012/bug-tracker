@@ -35,7 +35,16 @@ class Repository(private val c:Context){
 }
 class SyncWorker(c:Context,p:WorkerParameters):CoroutineWorker(c,p){
  override suspend fun doWork():Result {
- val db=Store.get(applicationContext); val dao=db.issues(); val api=Retrofit.Builder().baseUrl("http://10.0.2.2:8080/").addConverterFactory(GsonConverterFactory.create()).build().create(Api::class.java)
+ val db=Store.get(applicationContext); val dao=db.issues(); val api=Retrofit.Builder().client(
+            okhttp3.OkHttpClient.Builder()
+                .addInterceptor { chain ->
+                    chain.proceed(
+                        chain.request().newBuilder()
+                            .header("X-API-Key", BuildConfig.API_KEY)
+                            .build()
+                    )
+                }.build()
+        ).baseUrl(BuildConfig.API_URL).addConverterFactory(GsonConverterFactory.create()).build().create(Api::class.java)
  return try { for(i in dao.pending()){ api.put(i.id,i); db.withTransaction { dao.acknowledge(i.id,i.revision) } }
  val remote=api.list(); db.withTransaction { for(i in remote){ val local=dao.get(i.id); if(local?.pending!=true && (local==null || i.revision>=local.revision)) dao.put(i.copy(pending=false)) } }; Result.success()
  } catch(e:java.io.IOException){Result.retry()} catch(e:retrofit2.HttpException){if(e.code()>=500 || e.code()==429 || e.code()==408) Result.retry() else Result.failure()} }

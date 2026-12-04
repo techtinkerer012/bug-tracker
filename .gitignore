@@ -4,3 +4,7 @@
 local.properties
 *.sqlite3
 __pycache__/
+
+*.apk
+
+*.log
