@@ -47,5 +47,5 @@ class SyncWorker(c:Context,p:WorkerParameters):CoroutineWorker(c,p){
         ).baseUrl(BuildConfig.API_URL).addConverterFactory(GsonConverterFactory.create()).build().create(Api::class.java)
  return try { for(i in dao.pending()){ api.put(i.id,i); db.withTransaction { dao.acknowledge(i.id,i.revision) } }
  val remote=api.list(); db.withTransaction { for(i in remote){ val local=dao.get(i.id); if(local?.pending!=true && (local==null || i.revision>=local.revision)) dao.put(i.copy(pending=false)) } }; Result.success()
- } catch(e:java.io.IOException){Result.retry()} catch(e:retrofit2.HttpException){if(e.code()>=500 || e.code()==429 || e.code()==408) Result.retry() else Result.failure()} }
+ } catch(e:java.io.IOException){android.util.Log.w("BugTrackerSync", "Network failure; retry scheduled", e); Result.retry()} catch(e:retrofit2.HttpException){if(e.code()>=500 || e.code()==429 || e.code()==408) Result.retry() else Result.failure()} }
 }
