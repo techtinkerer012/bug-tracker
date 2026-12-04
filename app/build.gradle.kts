@@ -15,3 +15,19 @@ dependencies {
 kapt {
     correctErrorTypes = true
 }
+
+android {
+    buildFeatures {
+        buildConfig = true
+    }
+    defaultConfig {
+        buildConfigField(
+            "String", "API_KEY",
+            "\"" + (System.getenv("BUGTRACKER_API_KEY") ?: "") + "\""
+        )
+        buildConfigField(
+            "String", "API_URL",
+            "\"" + (System.getenv("BUGTRACKER_URL") ?: "http://10.0.2.2:8080/") + "\""
+        )
+    }
+}
